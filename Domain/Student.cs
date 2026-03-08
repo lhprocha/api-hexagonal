@@ -7,7 +7,7 @@
 
         public String Email { get; set; }
 
-        public String Password { get; set; }
+        public String? Password { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime RemovedAt { get; set; }
         

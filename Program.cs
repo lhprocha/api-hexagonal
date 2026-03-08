@@ -1,3 +1,8 @@
+using api_hexagonal.Aplication.Services;
+using api_hexagonal.Infrastructure.Data;
+using api_hexagonal.Interfaces.IRepository;
+using api_hexagonal.Interfaces.IServices;
+using Microsoft.EntityFrameworkCore;
 
 namespace api_hexagonal
 {
@@ -7,24 +12,28 @@ namespace api_hexagonal
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
+            builder.Services.AddScoped<IStudentService, StudentService>();
+            builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+
+            builder.Services.AddDbContext<Context>(options =>
+                options.UseInMemoryDatabase("StudentDb"));
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 

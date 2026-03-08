@@ -1,6 +1,10 @@
 ﻿using api_hexagonal.Domain;
 using api_hexagonal.Interfaces.IRepository;
-using Microsoft.AspNetCore.Identity;
+using api_hexagonal.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 public class StudentRepository : IStudentRepository
 {
@@ -21,12 +25,12 @@ public class StudentRepository : IStudentRepository
         catch (Exception ex)
         {
            throw new Exception(ex.Message);
-        }   
+        }    
     }
 
     public Student GetStudentByName(string StudentName)
     {
-        Student student = this._database.Students
+        Student student = _database.Students
             .Select(usr => usr)
             .Where(usr => usr.Name == StudentName)
             .FirstOrDefault();
@@ -36,28 +40,33 @@ public class StudentRepository : IStudentRepository
 
     public List<Student> GetList()
     {
-        throw new Exception("Method not implemented");
+        return _database.Students.ToList();
     }
 
-    public Student GetStudentById(int Id)
+    public Student FindById(Guid id)
     {
-        throw new Exception("Method not implemented");
+        return _database.Students
+        .FirstOrDefault(student => student.Id == id);
     }
 
     public void Delete(Student student)
     {
-        throw new Exception("Method not implemented");
+        _database.Students.Remove(student);
+        _database.SaveChanges();
 
     }
 
     public Student Update(Student student)
     {
-        throw new Exception("Method not implemented");
+        _database.Students.Update(student);
+        _database.SaveChanges();
+        return student;
 
     }
 
-    public Student FindById(Guid id)
+    public Student FindByEmail(string email)
     {
-        throw new NotImplementedException();
+        return _database.Students
+        .FirstOrDefault(student => student.Email == email);
     }
 }

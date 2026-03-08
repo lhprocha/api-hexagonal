@@ -23,10 +23,11 @@ namespace api_hexagonal.Api.Controllers
             return Ok(students);
         }
 
-        [HttpGet]
-        public IActionResult GetStudentById([FromQuery] int Id)
+        [HttpGet("{id}")]
+        public IActionResult GetStudentById([FromRoute] Guid id)
         {
-            Student student = this._service.GetStudentById(Id);
+            Student student = this._service.GetStudentById(id);
+            if (student == null) return NotFound();
             return Ok(student);
         }
 
@@ -36,7 +37,7 @@ namespace api_hexagonal.Api.Controllers
             try
             {
                 this._service.CreateStudent(student);
-                return Created();
+                return Created("", student);
             }
             catch (Exception ex) {
                 return BadRequest(ex.Message);

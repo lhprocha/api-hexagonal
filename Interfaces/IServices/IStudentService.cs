@@ -8,7 +8,7 @@ namespace api_hexagonal.Interfaces.IServices
         public void CreateStudent(CreateStudentDTO CreateStudentDTO);
         public Student GetStudentByName(string StudentName);
         public List<Student> GetList();
-        public Student GetStudentById(int Id);
+        public Student GetStudentById(Guid Id);
 
         public Student FindByEmail(string email);
     }

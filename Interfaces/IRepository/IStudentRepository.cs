@@ -10,5 +10,6 @@ namespace api_hexagonal.Interfaces.IRepository
         public Student FindById(Guid id);
         public void Delete(Student student);
         public Student Update(Student student);
+        public Student FindByEmail(string email);
     }
 }

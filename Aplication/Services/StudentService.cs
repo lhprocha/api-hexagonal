@@ -14,65 +14,64 @@ public class StudentService : IStudentService
         this._repository = repository;
     }
 
-    public void SchoolEnrollment(CreateStudentDTO studentDto)
+    public void CreateStudent(CreateStudentDTO createStudentDTO)
     {
-        try 
-        {
-            if (studentDto == null)
+     
+            if (createStudentDTO == null)
             {
-               throw new Exception("A informação passada está invalida");
+                throw new Exception("A informação passada está invalida");
             }
 
-            if (studentDto.Name = null) 
+            if (string.IsNullOrWhiteSpace(createStudentDTO.Name))
             {
-                throw new Exception("O nome do aluno é obrigatório");
+                throw new ArgumentException("O nome do aluno é obrigatório");
             }
 
-            if (studentDto.Name.Length > 50)
+            if (createStudentDTO.Name.Length > 50)
             {
-                throw new Exception("O nome do aluno deve conter no máximo 50 caracteres");
+                throw new ArgumentException("O nome do aluno deve conter no máximo 50 caracteres");
             }
 
-            if (studentDto.Email.TrimEnd() != "@faculdade.edu")
+            if (!createStudentDTO.Email.EndsWith("@faculdade.edu"))
             {
-                throw new Exception("O email deve conter o domínio @faculdade.edu");
-            } 
-
-            Student studentOld = this._repository.FindByEmail(studentDto.Email);
-            if (studentOld != null) 
-            {
-                throw new Exception("O email já foi cadastrado");
+                throw new ArgumentException("O email deve conter o domínio @faculdade.edu");
             }
 
-            Student newStudent = new Student(); 
-            newStudent.Email = studentDto.Email;
-            newStudent.Name = studentDto.Name;
-            newStudent.Password = null;
-            this._repository.Create(newStudent);
-        }
-        catch (Exception ex) 
-        { 
-            throw new Exception(ex.Message);
-        }
-    }
+            Student studentOld = this._repository.FindByEmail(createStudentDTO.Email);
+            if (studentOld != null)
+            {
+                throw new InvalidOperationException("O email já foi cadastrado");
+            }
 
-    public void CreateStudent(CreateStudentDTO CreateStudentDTO)
-    {
-        throw new NotImplementedException();
-    }
-
-    public List<Student> GetList()
-    {
-        throw new NotImplementedException();
-    }
-
-    public Student GetStudentById(int Id)
-    {
-        throw new NotImplementedException();
+            Student newStudent = new Student
+            {
+                Email = createStudentDTO.Email,
+                Name = createStudentDTO.Name,
+                Password = null
+            };
+            
+            _repository.Create(newStudent);
+        
+       
     }
 
     public Student GetStudentByName(string StudentName)
     {
-        throw new NotImplementedException();
+        return _repository.GetStudentByName(StudentName);
+    }
+
+    public List<Student> GetList()
+    {
+        return _repository.GetList();
+    }
+
+    public Student GetStudentById(Guid id)
+    {
+        return _repository.FindById(id);
+    }
+
+    public Student FindByEmail(string email)
+    {
+        return _repository.FindByEmail(email);
     }
 }
